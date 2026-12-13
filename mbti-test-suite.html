@@ -1,0 +1,624 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>i 人还是 e 人？16 型人格测试 · 三版套装</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf3 100%);
+    color: #2c3e50;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .container { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; padding: 20px 0 28px; }
+  header h1 { font-size: 30px; letter-spacing: 1px; color: #2b3a55; }
+  header p { color: #7a8699; margin-top: 8px; font-size: 14px; }
+  .disclaimer {
+    background: #fff8e6; border: 1px solid #f0d999; color: #8a6d2f;
+    border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 20px;
+  }
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    flex: 1; min-width: 160px; padding: 14px 10px; border: 2px solid transparent;
+    border-radius: 12px; background: #fff; cursor: pointer; text-align: center;
+    font-weight: 600; color: #5b6b82; box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    transition: all .2s;
+  }
+  .tab.active { border-color: #5b7cfa; color: #3a56d4; box-shadow: 0 6px 18px rgba(91,124,250,.2); }
+  .tab.locked { opacity: .55; }
+  .tab.locked .sub { color: #b0563a; }
+  .tab .sub { display: block; font-size: 12px; font-weight: 400; color: #9aa5b5; margin-top: 3px; }
+  .panel {
+    display: none; background: #fff; border-radius: 16px; padding: 28px 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.07);
+  }
+  .panel.active { display: block; }
+  .panel h2 { font-size: 22px; color: #2b3a55; margin-bottom: 6px; }
+  .panel .desc { color: #7a8699; font-size: 13px; margin-bottom: 14px; }
+  .notice {
+    background: #eef4ff; border-left: 4px solid #5b7cfa; padding: 10px 14px;
+    border-radius: 6px; font-size: 13px; color: #4a5b8c; margin-bottom: 18px;
+  }
+  .progress-wrap { margin-bottom: 18px; }
+  .progress-bar { height: 8px; background: #edf0f5; border-radius: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg,#5b7cfa,#7d5bfa); transition: width .2s; }
+  .progress-text { font-size: 12px; color: #9aa5b5; margin-bottom: 6px; }
+  .q { padding: 14px 0; border-bottom: 1px dashed #eef0f4; }
+  .qt { font-weight: 600; color: #34425a; margin-bottom: 8px; font-size: 15px; }
+  .opts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .opts label {
+    flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px; border: 1px solid #e2e7ef; border-radius: 8px; cursor: pointer;
+    font-size: 14px; color: #55637a; transition: all .15s;
+  }
+  .opts label:hover { border-color: #5b7cfa; background: #f7f9ff; }
+  .opts input[type=radio] { accent-color: #5b7cfa; }
+  .btn {
+    display: block; width: 100%; margin-top: 24px; padding: 14px;
+    background: linear-gradient(90deg,#5b7cfa,#7d5bfa); color: #fff; border: none;
+    border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(91,124,250,.3); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: #fff; color: #5b7cfa; border: 2px solid #5b7cfa; box-shadow: none; margin-top: 10px; }
+  .result { display: none; margin-top: 26px; padding: 24px; border-radius: 14px; background: #f7f9ff; border: 1px solid #e0e8ff; }
+  .result.show { display: block; }
+  .result .warn-box { background: #fff4e5; border: 1px solid #f3c98b; color: #936220; padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+  .result .type-big { font-size: 46px; font-weight: 800; letter-spacing: 6px; color: #3a56d4; text-align: center; }
+  .result .type-name { text-align: center; font-size: 18px; color: #5b6b82; margin: 4px 0 14px; }
+  .result .type-desc { text-align: center; color: #55637a; font-size: 14px; margin-bottom: 22px; }
+  .dim-row { margin-bottom: 12px; }
+  .dim-label { display: flex; justify-content: space-between; font-size: 13px; color: #6b7890; margin-bottom: 4px; }
+  .dim-track { height: 10px; background: #e8ecf3; border-radius: 10px; overflow: hidden; display: flex; }
+  .dim-left { background: #5b7cfa; }
+  .dim-right { background: #c9d2e0; }
+
+  /* 密码门 */
+  .gate { position: fixed; inset: 0; z-index: 99; background: linear-gradient(135deg,#f5f7fa,#e8ecf3);
+    display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .gate.hide { display: none; }
+  .gate .box { width: 100%; max-width: 360px; background: #fff; border-radius: 16px; padding: 28px 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.08); text-align: center; }
+  .gate h3 { font-size: 20px; color: #2b3a55; margin-bottom: 6px; }
+  .gate p { font-size: 13px; color: #7a8699; margin-bottom: 18px; line-height: 1.8; }
+  .gate input { width: 100%; padding: 14px; border: 1px solid #dfe5ee; border-radius: 10px;
+    font-size: 20px; text-align: center; letter-spacing: .3em; color: #2c3e50; outline: none; }
+  .gate input:focus { border-color: #5b7cfa; }
+  .gate .err { color: #d9534f; font-size: 13px; min-height: 20px; margin-top: 8px; }
+  .gate .btn { margin-top: 6px; }
+  /* 分享卡 */
+  #shareWrap { margin-top: 18px; text-align: center; }
+  #shareWrap canvas { width: 100%; max-width: 300px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+
+  footer { text-align: center; color: #a3adbc; font-size: 12px; margin-top: 26px; }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate hide">
+  <div class="box">
+    <h3>请输入密码</h3>
+    <p>密码在订单发货消息里，四位数字<br>买哪一版就输哪一版的密码</p>
+    <input id="gateInput" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
+    <div class="err" id="gateErr"></div>
+    <button class="btn" onclick="tryUnlock()">进 入 测 试</button>
+  </div>
+</div>
+<div class="container" id="app">
+  <header>
+    <h1>i 人还是 e 人？16 型人格测试 · 三版套装</h1>
+    <p>同一套人格理论，三种取样密度 —— 看看不同题量下的你会不会变化</p>
+  </header>
+  <div class="disclaimer">
+    说明：本测试为自测娱乐与自我探索工具，结果仅供参照，不构成心理诊断或职业决策依据。
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-key="s16">第一版 · 16 题<span class="sub">快速推测版</span></div>
+    <div class="tab" data-key="s32">第二版 · 32 题<span class="sub">标准快测版</span></div>
+    <div class="tab" data-key="s96">最终版 · 96 题<span class="sub">完整取样版</span></div>
+  </div>
+  <div id="panel_s16" class="panel active"></div>
+  <div id="panel_s32" class="panel"></div>
+  <div id="panel_s96" class="panel"></div>
+  <footer>结果会随最近经历与心境变化 —— 建议隔一段时间重测，观察自己的成长轨迹。</footer>
+</div>
+
+<script>
+const META = {
+  s16: {
+    title: '第一版 · 16 题快速推测版',
+    desc: '约 16 题，每个维度 4 题，几分钟即可完成。',
+    notice: '注意：本版题量较少，取样不足，结果只能作为大概推测，请勿当作严格结论。若想获得更可靠的结果，建议继续完成 32 题或 96 题版。',
+    warn: '样本不足提示：本版仅 16 题，每个维度只有 4 个行为取样，统计样本不足以形成稳定结论。以下结果仅为「大概推测」，仅供娱乐与初步参考。'
+  },
+  s32: {
+    title: '第二版 · 32 题标准快测版',
+    desc: '共 32 题，每个维度 8 题，在速度与稳定性之间取得平衡。',
+    notice: '说明：本版题量适中，比 16 题版更稳定，但仍属于简化测试，结果建议结合你对自己的长期观察来理解。',
+    warn: '说明：本版 32 题，每维度 8 题，能提供比快测版更稳定的参考，但仍为自测简化版本，结果建议结合生活经验理解，不宜作为绝对判定。'
+  },
+  s96: {
+    title: '最终版 · 96 题完整取样版',
+    desc: '共 96 题，每个维度 24 题，题量更大，结果相对更稳定。',
+    notice: '说明：本版取样充分，结果相对最稳定。即便如此，它仍是自测版本，不能替代专业施测与解读。',
+    warn: '说明：本版 96 题，每维度 24 题，取样较为充分，结果稳定性较高。不过它仍属自测工具，不能替代专业心理测评与解读。'
+  }
+};
+
+const sets = {
+  s16: [
+    ['EI','周末你更倾向于？','约朋友聚会','独自在家看书或休息'],
+    ['EI','在陌生人多的场合，你通常？','主动找人聊天','等别人来找我'],
+    ['EI','你的能量更多来自？','与人互动','独处思考'],
+    ['EI','分组讨论时你更可能？','积极发言','倾听为主'],
+    ['SN','你更相信？','亲眼所见的事实','直觉和灵感'],
+    ['SN','记忆事情时你更擅长记住？','具体细节','整体印象'],
+    ['SN','你更喜欢？','按已知方法做事','尝试新方式'],
+    ['SN','看一本书你更关注？','具体情节和数据','主题和含义'],
+    ['TF','做决定时你更看重？','逻辑和效率','他人感受'],
+    ['TF','朋友向你倾诉问题，你首先？','分析问题给建议','表达理解和支持'],
+    ['TF','评价一个方案你更关注？','是否合理','是否让人舒服'],
+    ['TF','争论时你更倾向于？','坚持逻辑正确','维护关系和谐'],
+    ['JP','旅行时你更倾向？','提前做好详细计划','随性安排'],
+    ['JP','你的桌面通常是？','整洁有序','随意堆放'],
+    ['JP','面对截止日期你通常？','提前完成','最后一刻赶工'],
+    ['JP','你更喜欢的生活是？','有规律和可预测','充满变化和惊喜']
+  ],
+  s32: [
+    ['EI','社交场合结束后你通常？','精力充沛','需要独处恢复'],
+    ['EI','你更喜欢的工作方式？','团队合作','独立完成'],
+    ['EI','认识新朋友时你？','很快打开话题','比较慢热'],
+    ['EI','你打电话或语音时？','自然流畅','能免则免'],
+    ['EI','派对上你更可能？','成为焦点','在角落和人深聊'],
+    ['EI','你倾向于？','先行动再思考','先思考再行动'],
+    ['EI','你的朋友圈子通常？','广泛','小而精'],
+    ['EI','面对突发社交邀请？','欣然前往','犹豫推脱'],
+    ['SN','你更擅长？','记住具体细节','把握大局趋势'],
+    ['SN','学习新东西更依赖？','反复练习和操作','理解原理和概念'],
+    ['SN','你更关注？','事情实际怎样','事情可能怎样'],
+    ['SN','描述一个地方你会先说？','具体样子和细节','给你的感觉和氛围'],
+    ['SN','你更信任？','经过验证的信息','自己的直觉判断'],
+    ['SN','做计划时你更关注？','可执行的具体步骤','整体的愿景方向'],
+    ['SN','你更喜欢的工作？','处理具体事务','处理抽象概念'],
+    ['SN','看新闻你更关注？','事实和数据','背后的意义和趋势'],
+    ['TF','你的判断更基于？','原则和逻辑','价值观和人情'],
+    ['TF','当规则和人冲突时你更倾向？','规则优先','人情优先'],
+    ['TF','你更希望别人认为你？','理性公正','善良体贴'],
+    ['TF','收到批评你更在意？','批评是否有道理','对方的语气和态度'],
+    ['TF','做决策时你会？','列出利弊分析','听从内心感受'],
+    ['TF','你认为最重要的是？','公平','和谐'],
+    ['TF','你更容易被说服的是？','有力的数据论证','真诚的情感表达'],
+    ['TF','处理冲突你更倾向？','就事论事讲清楚','照顾各方情绪'],
+    ['JP','你的日程安排？','提前规划好','随机应变'],
+    ['JP','开始一个项目你会？','先制定详细计划','边做边调整'],
+    ['JP','你更喜欢？','明确的任务和期限','开放式的探索'],
+    ['JP','收拾房间你倾向？','定期整理保持整洁','乱到影响生活才收拾'],
+    ['JP','面对多个选择你通常？','尽快决定','尽量保持选项开放'],
+    ['JP','你更欣赏的人？','守时可靠','灵活随性'],
+    ['JP','完成任务的方式你偏好？','一次做完','分批断续'],
+    ['JP','你对意外的态度？','讨厌打乱计划','觉得有趣刺激']
+  ],
+  s96: [
+    ['EI','在聚会中你通常？','主动和很多人交谈','只和少数几个人深聊'],
+    ['EI','独处对你来说？','是充电的方式','久了会想找人陪伴'],
+    ['EI','你更喜欢的工作环境？','开放热闹的办公室','安静独立的空间'],
+    ['EI','遇到问题时你倾向于？','找人讨论','自己先想明白'],
+    ['EI','你的日程里社交活动？','越多越好','适量即可'],
+    ['EI','在团队里你通常？','活跃气氛的人','安静思考的人'],
+    ['EI','你说话时？','边说边想','想好再说'],
+    ['EI','面对陌生人你通常？','容易自来熟','需要时间熟悉'],
+    ['EI','你从什么中获得能量？','与人交往','独处反思'],
+    ['EI','面对一件没做过的事，你更常？','行动中思考','思考后行动'],
+    ['EI','假期你更想？','旅行结交朋友','在家享受独处'],
+    ['EI','聊天时你更喜欢？','话题广泛跳转快','深入一个话题'],
+    ['EI','你在人群中的状态？','如鱼得水','容易疲惫'],
+    ['EI','你更喜欢的沟通方式？','面对面或电话','文字消息'],
+    ['EI','做决定时你更依赖？','和别人商量','自己的判断'],
+    ['EI','你更可能被形容为？','外向开朗','沉稳内敛'],
+    ['EI','在会议上你？','经常发言','很少发言但认真听'],
+    ['EI','面对新环境你？','很快融入','需要适应期'],
+    ['EI','你的兴趣更倾向于？','与人相关的活动','独自完成的活动'],
+    ['EI','手机社交软件的使用？','频繁主动联系别人','被动回复为主'],
+    ['EI','你更喜欢的娱乐？','聚餐K歌聚会','看书追剧独处'],
+    ['EI','面对长时间独处你会？','感到充实','渴望社交'],
+    ['EI','在陌生城市你？','乐于探索结识朋友','更愿待在熟悉环境'],
+    ['EI','表达情感时你？','外露直接','内敛含蓄'],
+    ['SN','你更关注？','眼前的具体事实','未来的可能性'],
+    ['SN','你相信？','眼见为实','直觉往往准确'],
+    ['SN','你更擅长？','观察细节','把握整体'],
+    ['SN','学习时你更喜欢？','动手实践','理解概念'],
+    ['SN','更喜欢的书籍类型？','纪实实用类','科幻想象类'],
+    ['SN','做计划你更关注？','具体步骤和资源','整体方向和愿景'],
+    ['SN','你更容易注意到？','事物的差异','事物的规律'],
+    ['SN','你更依赖？','过去的经验','新的可能性'],
+    ['SN','描述一次经历你会？','按顺序讲细节','讲感受和重点'],
+    ['SN','更喜欢的工作内容？','处理具体事务','进行创意概念工作'],
+    ['SN','面对新发明你关心？','它怎么运作','它带来什么改变'],
+    ['SN','你的想象力？','务实具体','丰富跳跃'],
+    ['SN','看一份资料，你更在意？','事情的准确性','事情的意义'],
+    ['SN','看一幅画你先看？','画了什么细节','整体氛围寓意'],
+    ['SN','解决一个做过很多次的问题，你更倾向于？','用成熟方法','尝试新方法'],
+    ['SN','记住一个人先记住？','外貌具体特征','气质和印象'],
+    ['SN','更喜欢的信息来源？','权威数据事实','灵感与洞察'],
+    ['SN','做饭时你更可能？','严格按菜谱','凭感觉发挥'],
+    ['SN','你更欣赏什么品质的人？','脚踏实地的人','有远见的人'],
+    ['SN','面对模糊问题你？','不适想要具体答案','觉得有趣可探索'],
+    ['SN','你更喜欢哪种生活？','熟悉的常规生活','充满新鲜感的生活'],
+    ['SN','你会花更多时间？','打磨细节','构思大局'],
+    ['SN','你更相信？','努力和经验','天赋和灵感'],
+    ['SN','讨论时你更常问？','具体怎么做','为什么要做'],
+    ['TF','做决定时你更看重？','逻辑合理','对人的影响'],
+    ['TF','你更希望被看作？','理性的人','有同情心的人'],
+    ['TF','面对争论你更关注？','谁对谁错','关系是否受损'],
+    ['TF','判断事物更依据？','客观标准','个人价值感受'],
+    ['TF','朋友做错事你更可能？','直接指出','体谅包容'],
+    ['TF','团队出现分歧时，你更在意？','公平公正','和谐友善'],
+    ['TF','收到反馈更关注？','内容是否有道理','对方是否善意'],
+    ['TF','做选择更常问？','这样合理吗','大家开心吗'],
+    ['TF','当规则和人情冲突时，你更倾向于？','原则至上','人情至上'],
+    ['TF','团队分歧时你更想？','找出最优方案','让各方感受一致'],
+    ['TF','更容易被说服的是？','严谨论证','动人故事'],
+    ['TF','评价电影更看重？','逻辑与技巧','情感与共鸣'],
+    ['TF','面对敏感话题你？','就事论事直说','委婉照顾情绪'],
+    ['TF','你更常压抑？','自己的情感','自己的逻辑质疑'],
+    ['TF','好的领导更应？','果断讲原则','关怀讲人情'],
+    ['TF','别人求助你先？','分析问题给方案','安慰情绪给支持'],
+    ['TF','你更讨厌？','不讲道理','不近人情'],
+    ['TF','做决定后更在意？','决定是否正确','别人是否满意'],
+    ['TF','朋友向你倾诉时，你更倾向于？','用数据说话','用心感受'],
+    ['TF','冲突中你更可能？','坚持真理','退让求和'],
+    ['TF','欣赏的人更因？','聪明理性','善良温暖'],
+    ['TF','处理问题更依赖？','分析推理','价值直觉'],
+    ['TF','效率和人情冲突你选？','效率优先','人情优先'],
+    ['TF','你更希望别人对你？','坦诚指出问题','体谅你的感受'],
+    ['JP','出门旅行前，你更喜欢？','计划周全','随机应变'],
+    ['JP','物品摆放？','整齐有序','随意自然'],
+    ['JP','面对截止日期你？','提前完成','临时赶工'],
+    ['JP','周末的时间，你更喜欢？','确定的安排','开放的可能'],
+    ['JP','开始任务前你？','制定详细计划','直接开始边做边想'],
+    ['JP','合作时，你更欣赏？','守时可靠的人','灵活自由的人'],
+    ['JP','旅行时你？','提前规划行程','到了再说'],
+    ['JP','对变化的态度？','讨厌计划被打乱','乐于接受新变化'],
+    ['JP','更喜欢的作息？','规律固定','随性自由'],
+    ['JP','做决定你倾向于？','尽快拍板','再多想想'],
+    ['JP','工作台或房间？','经常整理','乱中有序'],
+    ['JP','面对多个机会你？','选定一个深耕','都保留看看'],
+    ['JP','更喜欢的问题？','有明确答案','开放式无标准'],
+    ['JP','完成任务更常？','按序一环扣一环','跳跃穿插推进'],
+    ['JP','推进一个项目时，你更在意？','按计划完成','过程自由有趣'],
+    ['JP','面对突发状况你？','感到烦躁','觉得刺激'],
+    ['JP','更喜欢的项目？','有清晰里程碑','自由探索型'],
+    ['JP','你的承诺通常？','严格履行','视情况调整'],
+    ['JP','面对截止日期，你通常？','早早做完','拖到最后一刻'],
+    ['JP','更喜欢的工作节奏？','稳定有序','灵活多变'],
+    ['JP','计划被打乱你会？','重新规划','顺其自然'],
+    ['JP','你的日程表更接近？','把日程排满','留白随性'],
+    ['JP','面对选择你更怕？','错过更好的','做出错误决定'],
+    ['JP','同时有好几件事在手，你更倾向于？','闭环完成再做下一件','同时开启多件事']
+  ]
+};
+
+const TYPE_DESC = {
+  INTJ:['建筑师','远见卓识的战略思考者，习惯以长远眼光和严密逻辑规划一切。'],
+  INTP:['逻辑学家','热爱分析的抽象思考者，总在追寻事物背后的原理。'],
+  ENTJ:['指挥官','果断有力的天生领导者，善于把想法一步步变成现实。'],
+  ENTP:['辩论家','机智好奇的创新者，喜欢挑战常规、探索多种可能。'],
+  INFJ:['提倡者','富有洞察力的理想主义者，安静而坚定地守着自己的价值观。'],
+  INFP:['调停者','温柔的理想主义者，重视内心感受与生活的意义。'],
+  ENFJ:['主人公','富有感染力的引导者，真诚地关心他人的成长。'],
+  ENFP:['竞选者','热情洋溢的创意者，被无限的可能性所驱动。'],
+  ISTJ:['物流师','务实可靠的尽责者，重视秩序、细节与承诺。'],
+  ISFJ:['守卫者','温暖体贴的保护者，默默守护身边的人与传统。'],
+  ESTJ:['总经理','高效务实的组织者，善于建立秩序并推动执行。'],
+  ESFJ:['执政官','热心社交的照顾者，努力营造和谐的人际氛围。'],
+  ISTP:['鉴赏家','冷静理性的实干家，擅长动手分析、解决眼前的问题。'],
+  ISFP:['探险家','温和敏感的行动者，活在当下，用行动表达内心的美。'],
+  ESTP:['企业家','大胆务实的行动派，总能在变化中抓住机会。'],
+  ESFP:['表演者','热情外向的享受者，把每一天都过得鲜活有趣。']
+};
+
+
+/* ================= 密码门 / 进度保存 / 分享卡 ================= */
+// 三档权限：密码 → 解锁哪些版本（高版本包含低版本）
+const ACCESS = {
+  '1600': ['s16'],                 // 0.1 元   16 题
+  '3200': ['s16', 's32'],          // 0.99 元  32 题（含 16 题）
+  '9600': ['s16', 's32', 's96'],   // 3.0 元   96 题（全解锁）
+};
+const ACCESS_KEY = 'mbti_access';
+const PIN_MODE_DEFAULT = true;            // true = 默认就要密码；也可用 ?pin=1
+const LS_PREFIX = 'mbti_progress_';
+const LAST = {};
+
+function pinRequired() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('pin') === '1') return true;
+  } catch (e) {}
+  return PIN_MODE_DEFAULT;
+}
+function getAccess() {
+  try { return JSON.parse(localStorage.getItem(ACCESS_KEY) || '[]'); } catch (e) { return []; }
+}
+function setAccess(list) {
+  try { localStorage.setItem(ACCESS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function unlocked() {
+  return getAccess().length > 0;
+}
+let pendingTab = null;   // 从「未解锁标签」点进来的版本
+
+function tryUnlock() {
+  const v = (document.getElementById('gateInput').value || '').replace(/\s/g, '');
+  if (ACCESS[v]) {
+    setAccess(ACCESS[v]);
+    document.getElementById('gate').classList.add('hide');
+    document.getElementById('app').style.display = '';
+    applyLocks();
+    if (pendingTab) {
+      const t = document.querySelector('.tab[data-key="' + pendingTab + '"]');
+      if (t) t.click();
+      pendingTab = null;
+    }
+  } else {
+    document.getElementById('gateErr').textContent = '密码不对，看看订单里写的是哪一版。';
+  }
+}
+
+/* ---------- 版本锁 ---------- */
+function applyLocks() {
+  const access = getAccess();
+  document.querySelectorAll('.tab').forEach(tab => {
+    const k = tab.dataset.key;
+    const locked = access.indexOf(k) === -1;
+    tab.classList.toggle('locked', locked);
+    const sub = tab.querySelector('.sub');
+    if (sub && !sub.dataset.raw) { sub.dataset.raw = sub.textContent; }
+    if (sub) sub.textContent = locked ? '未解锁 · 点击输入密码' : sub.dataset.raw;
+  });
+}
+function openGateFor(key) {
+  pendingTab = key;
+  document.getElementById('gate').classList.remove('hide');
+  document.getElementById('gateInput').value = '';
+  document.getElementById('gateErr').textContent = '';
+  setTimeout(() => document.getElementById('gateInput').focus(), 60);
+}
+function initGate() {
+  if (!pinRequired() || unlocked()) return;
+  document.getElementById('gate').classList.remove('hide');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('gateInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') tryUnlock();
+  });
+}
+
+/* ---------- 进度保存 ---------- */
+function saveProgress(key) {
+  const qs = sets[key], arr = [];
+  for (let i = 0; i < qs.length; i++) {
+    const el = document.querySelector(`input[name="q_${key}_${i}"]:checked`);
+    arr.push(el ? el.value : '');
+  }
+  try { localStorage.setItem(LS_PREFIX + key, JSON.stringify(arr)); } catch (e) {}
+}
+function loadProgress(key) {
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem(LS_PREFIX + key) || 'null'); } catch (e) { return; }
+  if (!arr) return;
+  arr.forEach((v, i) => {
+    if (!v) return;
+    const el = document.querySelector(`input[name="q_${key}_${i}"][value="${v}"]`);
+    if (el) el.checked = true;
+  });
+}
+function clearProgress(key) {
+  try { localStorage.removeItem(LS_PREFIX + key); } catch (e) {}
+}
+
+/* ---------- 分享卡 ---------- */
+function drawShare(type, name, desc, c, n) {
+  const cv = document.createElement('canvas');
+  cv.width = 1080; cv.height = 1440;
+  const g = cv.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 1440);
+  grad.addColorStop(0, '#f7f9ff'); grad.addColorStop(1, '#e3e9f6');
+  g.fillStyle = grad; g.fillRect(0, 0, 1080, 1440);
+
+  g.fillStyle = '#5b7cfa'; g.fillRect(0, 0, 1080, 10);
+
+  g.fillStyle = '#7a8699'; g.font = '300 26px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.textAlign = 'center';
+  g.fillText('i 人还是 e 人？16 型人格测试', 540, 110);
+
+  g.fillStyle = '#3a56d4'; g.font = '800 210px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(type, 540, 380);
+
+  g.fillStyle = '#2b3a55'; g.font = '600 52px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(name, 540, 470);
+
+  g.fillStyle = '#55637a'; g.font = '400 30px "PingFang SC","Microsoft YaHei",sans-serif';
+  const words = desc.split('');
+  let line = '', y = 540;
+  for (const ch of desc) {
+    if (g.measureText(line + ch).width > 820) { g.fillText(line, 540, y); line = ch; y += 46; }
+    else line += ch;
+  }
+  if (line) g.fillText(line, 540, y);
+
+  const dims = [
+    ['E 外向', 'I 内向', c.E, c.I],
+    ['S 实感', 'N 直觉', c.S, c.N],
+    ['T 思考', 'F 情感', c.T, c.F],
+    ['J 判断', 'P 感知', c.J, c.P],
+  ];
+  let by = 700;
+  g.textAlign = 'left';
+  dims.forEach(([l, r, lv, rv]) => {
+    const total = lv + rv || 1, p = lv / total;
+    g.fillStyle = '#6b7890'; g.font = '400 28px "PingFang SC",sans-serif';
+    g.fillText(`${l} ${lv}`, 130, by - 14);
+    g.textAlign = 'right';
+    g.fillText(`${rv} ${r}`, 950, by - 14);
+    g.textAlign = 'left';
+    g.fillStyle = '#e1e7f2'; g.fillRect(130, by, 820, 14);
+    g.fillStyle = '#5b7cfa'; g.fillRect(130, by, 820 * p, 14);
+    g.fillStyle = '#c9d2e0'; g.fillRect(130 + 820 * p, by, 820 * (1 - p), 14);
+    by += 100;
+  });
+
+  g.textAlign = 'center';
+  g.fillStyle = '#9aa5b5'; g.font = '300 24px "PingFang SC",sans-serif';
+  g.fillStyle = '#8a95a8'; g.font = '400 30px "PingFang SC",sans-serif';
+  const d0 = new Date();
+  const ds = d0.getFullYear() + "." + String(d0.getMonth() + 1).padStart(2, "0") + "." + String(d0.getDate()).padStart(2, "0");
+  g.fillText("测于 " + ds, 540, 1120);
+  g.fillStyle = '#9aa5b5'; g.font = '300 24px "PingFang SC",sans-serif';
+  g.fillText(`${n} 题自测 · 结果会随经历变化，建议隔一段时间重测`, 540, 1290);
+  g.fillStyle = '#b6bfcd'; g.font = '300 22px "PingFang SC",sans-serif';
+  g.fillText('自测娱乐工具 · 非心理诊断', 540, 1340);
+  return cv;
+}
+function saveShare(key) {
+  const r = LAST[key];
+  if (!r) return;
+  const cv = drawShare(r.type, r.name, r.desc, r.c, r.n);
+  const a = document.createElement('a');
+  a.download = `人格结果_${r.type}.png`;
+  a.href = cv.toDataURL('image/png');
+  a.click();
+}
+
+function initPanel(key) {
+  const meta = META[key], qs = sets[key];
+  const html = `
+    <h2>${meta.title}</h2>
+    <div class="desc">${meta.desc}</div>
+    <div class="notice">${meta.notice}</div>
+    <div class="progress-wrap">
+      <div class="progress-text">已作答 <span id="cnt_${key}">0</span> / ${qs.length} 题</div>
+      <div class="progress-bar"><div class="progress-fill" id="fill_${key}"></div></div>
+    </div>
+    <div id="questions_${key}"></div>
+    <button class="btn" onclick="submit('${key}')">提交并查看结果</button>
+    <div class="result" id="result_${key}"></div>
+  `;
+  document.getElementById('panel_' + key).innerHTML = html;
+
+  const container = document.getElementById('questions_' + key);
+  container.innerHTML = qs.map((item, i) => {
+    const [dim, q, a, b] = item;
+    return `<div class="q">
+      <div class="qt">${i + 1}. ${q}</div>
+      <div class="opts">
+        <label><input type="radio" name="q_${key}_${i}" value="A"> <span>${a}</span></label>
+        <label><input type="radio" name="q_${key}_${i}" value="B"> <span>${b}</span></label>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('input[type=radio]').forEach(r => {
+    r.addEventListener('change', () => { saveProgress(key); updateProgress(key); });
+  });
+  loadProgress(key);
+  updateProgress(key);
+}
+
+function updateProgress(key) {
+  const qs = sets[key];
+  let done = 0;
+  for (let i = 0; i < qs.length; i++) {
+    if (document.querySelector(`input[name="q_${key}_${i}"]:checked`)) done++;
+  }
+  document.getElementById('cnt_' + key).textContent = done;
+  document.getElementById('fill_' + key).style.width = (done / qs.length * 100) + '%';
+}
+
+function submit(key) {
+  const qs = sets[key];
+  const answers = [];
+  for (let i = 0; i < qs.length; i++) {
+    const el = document.querySelector(`input[name="q_${key}_${i}"]:checked`);
+    if (!el) { alert('还有题目未作答，请全部完成后再提交。'); return; }
+    answers.push(el.value);
+  }
+  const c = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  qs.forEach((item, i) => {
+    const dim = item[0], v = answers[i];
+    if (dim === 'EI') c[v === 'A' ? 'E' : 'I']++;
+    if (dim === 'SN') c[v === 'A' ? 'S' : 'N']++;
+    if (dim === 'TF') c[v === 'A' ? 'T' : 'F']++;
+    if (dim === 'JP') c[v === 'A' ? 'J' : 'P']++;
+  });
+  const type = (c.E >= c.I ? 'E' : 'I') + (c.S >= c.N ? 'S' : 'N') +
+               (c.T >= c.F ? 'T' : 'F') + (c.J >= c.P ? 'J' : 'P');
+  showResult(key, type, c);
+}
+
+function dimBar(leftL, rightL, lv, rv) {
+  const total = lv + rv;
+  const lp = total ? Math.round(lv / total * 100) : 50;
+  return `<div class="dim-row">
+    <div class="dim-label"><span>${leftL} ${lv}</span><span>${rv} ${rightL}</span></div>
+    <div class="dim-track"><div class="dim-left" style="width:${lp}%"></div><div class="dim-right" style="width:${100 - lp}%"></div></div>
+  </div>`;
+}
+
+function showResult(key, type, c) {
+  const meta = META[key], info = TYPE_DESC[type];
+  LAST[key] = { type, c, name: info[0], desc: info[1], n: sets[key].length };
+  const box = document.getElementById('result_' + key);
+  box.innerHTML = `
+    <div class="warn-box">${meta.warn}</div>
+    <div class="type-big">${type}</div>
+    <div class="type-name">${info[0]}</div>
+    <div class="type-desc">${info[1]}</div>
+    ${dimBar('E 外向','I 内向', c.E, c.I)}
+    ${dimBar('S 实感','N 直觉', c.S, c.N)}
+    ${dimBar('T 思考','F 情感', c.T, c.F)}
+    ${dimBar('J 判断','P 感知', c.J, c.P)}
+    <button class="btn ghost" onclick="saveShare('${key}')">保存结果卡</button>
+    <button class="btn ghost" onclick="reset('${key}')">重新测试</button>
+    <div id="shareWrap"></div>
+  `;
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function reset(key) {
+  clearProgress(key);
+  const qs = sets[key];
+  for (let i = 0; i < qs.length; i++) {
+    document.querySelectorAll(`input[name="q_${key}_${i}"]`).forEach(r => r.checked = false);
+  }
+  document.getElementById('result_' + key).classList.remove('show');
+  updateProgress(key);
+  document.getElementById('panel_' + key).scrollIntoView({ behavior: 'smooth' });
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', (e) => {
+    const access = getAccess();
+    if (access.length && access.indexOf(tab.dataset.key) === -1) {
+      e.stopImmediatePropagation();
+      openGateFor(tab.dataset.key);
+      return;
+    }
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel_' + tab.dataset.key).classList.add('active');
+  });
+});
+
+['s16','s32','s96'].forEach(initPanel);
+initGate();
+applyLocks();
+</script>
+</body>
+</html>
