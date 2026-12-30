@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>近代和你最像的名人</title>
+<style>
+  :root{
+    --paper:#f5f1e8; --ink:#2a1e14; --muted:#7d6d5a; --accent:#96341f;
+    --card:#fffdf7; --line:#e2d8c5; --soft:#efe7d7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--paper);color:var(--ink);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.7; padding:22px 16px 70px; min-height:100vh;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  /* 纸张纹理 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(150,128,98,.12) 1px,transparent 1px);
+    background-size:5px 5px;
+  }
+  .wrap,.gate{position:relative;z-index:1}
+  header{text-align:center;padding:6px 0 18px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--accent);margin-bottom:12px}
+  h1{font-family:"Songti SC","Noto Serif SC","SimSun",serif;font-size:31px;letter-spacing:1px;line-height:1.35}
+  .sub{color:var(--muted);font-size:14px;margin-top:8px}
+  .note{
+    margin:16px auto 0;max-width:560px;font-size:12.5px;color:var(--muted);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 4px;
+  }
+  .barwrap{position:sticky;top:0;z-index:5;background:linear-gradient(var(--paper) 82%,rgba(245,241,232,0));padding:10px 0 14px}
+  .barrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#96341f,#c05a3a);transition:width .25s}
+  .q{padding:18px 2px;border-bottom:1px dashed var(--line)}
+  .qt{font-size:15.5px;margin-bottom:12px;display:flex;gap:9px;align-items:flex-start}
+  .qt .num{font-family:"Songti SC",serif;color:var(--accent);font-size:13px;flex:none;padding-top:2px}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .opt{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+    padding:9px 2px;font-size:13px;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .opt:active{transform:scale(.98)}
+  .opt.on{background:var(--accent);border-color:var(--accent);color:#fff8ef}
+  .btn{
+    display:block;width:100%;margin-top:22px;padding:15px;border:none;border-radius:12px;
+    background:var(--accent);color:#fff8ef;font-size:16px;font-family:inherit;cursor:pointer;
+  }
+  .btn[disabled]{opacity:.45}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent);margin-top:10px}
+  .result{display:none;margin-top:26px;padding:26px 22px;border-radius:18px;background:var(--card);
+    border:1px solid var(--line);box-shadow:0 10px 30px rgba(90,60,30,.06)}
+  .result.show{display:block}
+  .r-kicker{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+  .r-name{text-align:center;font-family:"Songti SC","Noto Serif SC",serif;font-size:56px;line-height:1.2;
+    margin:6px 0 4px;letter-spacing:2px}
+  .r-sub{text-align:center;color:var(--muted);font-size:13.5px}
+  .r-quote{text-align:center;font-family:"Songti SC",serif;font-size:19px;color:var(--accent);margin:18px 0 6px}
+  .r-desc{font-size:14.5px;margin:14px 0}
+  .r-list{list-style:none;margin:10px 0}
+  .r-list li{position:relative;padding-left:18px;font-size:14px;margin-bottom:7px}
+  .r-list li::before{content:"·";position:absolute;left:4px;color:var(--accent);font-weight:700}
+  .r-flip{font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin-top:12px}
+  .axes{margin-top:22px}
+  .ax{margin-bottom:14px}
+  .ax-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .ax-t{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;display:flex}
+  .ax-t i{height:100%;display:block}
+  .ax-t i:first-child{background:var(--accent)}
+  .ax-t i:last-child{background:#d9cbb4}
+  .foot{text-align:center;color:#a39380;font-size:11.5px;margin-top:26px}
+  /* 密码门 */
+  .gate{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .gate.hide{display:none}
+  .gate .box{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 22px;text-align:center;box-shadow:0 12px 40px rgba(90,60,30,.08)}
+  .gate h3{font-family:"Songti SC",serif;font-size:21px;margin-bottom:6px}
+  .gate p{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.8}
+  .gate input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-size:20px;text-align:center;letter-spacing:.25em;font-family:inherit;outline:none}
+  .gate .err{min-height:18px;font-size:12px;color:#b4452e;margin-top:7px}
+  .gate .btn{margin-top:6px}
+  canvas#card{width:100%;max-width:300px;display:block;margin:18px auto 0;border-radius:10px;
+    box-shadow:0 6px 20px rgba(90,60,30,.1)}
+  @media (max-width:380px){
+    .opts{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:27px}
+    .r-name{font-size:46px}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate hide">
+  <div class="box">
+    <h3>请输入密码</h3>
+    <p>密码在订单发货消息里<br>四位数字，不要带空格</p>
+    <input id="gateInput" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
+    <div class="err" id="gateErr"></div>
+    <button class="btn" id="gateBtn">进 入</button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="kicker">近 代 镜 像 · 16 位</div>
+    <h1>近代和你最像的名人</h1>
+    <div class="sub">16 题 · 16 位近代人物</div>
+    <div class="note">结果取自公开资料中的性格侧面，属娱乐性类比，不构成对人物的评价。</div>
+  </header>
+
+  <div class="barwrap">
+    <div class="barrow"><span>已答 <b id="done">0</b> / 16</span><span id="saved">自动保存</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <div id="quiz"></div>
+  <button class="btn" id="submitBtn" disabled>提交，看结果</button>
+  <div class="result" id="result"></div>
+
+  <div class="foot">不收集信息 · 作答只存在你自己的手机里</div>
+</div>
+
+<script>
+const DATA = {"id": "modern-figure", "title": "近代和你最像的名人", "kicker": "近 代 镜 像 · 16 位", "subtitle": "16 题 · 16 位近代人物", "pin": "1919", "axes": [["E", "I", "外放", "内收"], ["R", "F", "理性", "感性"], ["J", "P", "计划", "随性"], ["D", "H", "直面", "缓办"]], "questions": [["热闹的茶会散了，我更想一个人走回家。", 0, -1], ["新到一处，我会主动去认识人。", 0, 1], ["连着几天不出门写作，我会想找人聊聊。", 0, 1], ["比起满屋子人，我更喜欢和两三个人坐一下午。", 0, -1], ["遇事先讲是非，再谈交情。", 1, 1], ["别人的一封信，会让我心里反复很久。", 1, -1], ["有些话会伤人，但该说还是要说。", 1, 1], ["朋友难过时，我先把人陪住，再论对错。", 1, -1], ["办一件事，我会先列步骤、排日子。", 2, 1], ["事情突然变了，我反而觉得有意思。", 2, -1], ["稿子我一定提前交，不愿赶最后一夜。", 2, 1], ["稿子怎么写，我常常写着写着才知道。", 2, -1], ["有人当面冒犯，我会当场回敬。", 3, 1], ["遇上争执，我会先避开锋芒。", 3, -1], ["开会时，我会先把自己的意见说出口。", 3, 1], ["有些话不必说尽，我选择不说。", 3, -1]], "results": {"ERJD": {"name": "梁启超", "sub": "1873—1929", "quote": "少年智则国智，少年强则国强", "desc": "办报、讲学、变法，一辈子都在开新局。想好了就先干——你和他像的地方，就在这儿。", "bullets": ["你相信「先做了再说」", "你能带动一屋子人"], "flip": "你未必有他那种「屡败屡战」的耐性。"}, "ERJH": {"name": "蔡元培", "sub": "1868—1940", "quote": "思想自由，兼容并包", "desc": "不是最锋芒的那一个，却是最能把人聚在一起的那一个。你像他：稳，也宽。", "bullets": ["你容得下不同的人", "你一开口，大家就安静下来"], "flip": "你的「包容」，有时候是替所有人扛着。"}, "ERPD": {"name": "秋瑾", "sub": "1875—1907", "quote": "拼将十万头颅血，须把乾坤力挽回", "desc": "说走就走，说做就做。你像她：不按常理出牌，也不肯按别人的期待活。", "bullets": ["你决定的事，不太问值不值", "你不喜欢被安排"], "flip": "你未必有她那种把命都押上去的决绝。"}, "ERPH": {"name": "钱钟书", "sub": "1910—1998", "quote": "围在城里的人想逃出来", "desc": "看人看事都准，嘴上还带点坏笑。你在场，但你站在旁边看。", "bullets": ["你的幽默里有见识", "你看穿得多，说破得少"], "flip": "你比他更愿意和人打交道，只是也累。"}, "EFJD": {"name": "徐志摩", "sub": "1897—1931", "quote": "轻轻的我走了，正如我轻轻的来", "desc": "热、真、直球。你像他：心里有什么就说什么，哪怕说不合时宜。", "bullets": ["你不太会藏情绪", "你相信感觉比道理重要"], "flip": "你比他更懂得收手，只是偶尔心软。"}, "EFJH": {"name": "杨绛", "sub": "1911—2016", "quote": "我们仨", "desc": "温厚、坚韧，把家撑起来。你像她：不张扬，但所有人最后都会回到你这里。", "bullets": ["你照顾人，不声张", "你把苦日子过成秩序"], "flip": "你未必有她那么静的忍耐。"}, "EFPD": {"name": "林徽因", "sub": "1904—1955", "quote": "你是人间的四月天", "desc": "明亮、有才情、爱美，也爱热闹。你像她：走到哪里都能让气氛好起来。", "bullets": ["你有审美的直觉", "你热爱新鲜的人和事"], "flip": "你比她更容易被现实绊住。"}, "EFPH": {"name": "萧红", "sub": "1911—1942", "quote": "满天星光，满屋月亮", "desc": "敏感、漂泊、把自己写进字里。你像她：情绪很重，但总能化成作品。", "bullets": ["你对人心的冷暖特别敏感", "你写得出来，是因为真的疼过"], "flip": "你比她多一层保护色。"}, "IRJD": {"name": "鲁迅", "sub": "1881—1936", "quote": "从来如此，便对吗？", "desc": "清醒、冷峻、下笔狠。你像他：不轻易信，能一眼看到事情背后的东西。", "bullets": ["你不随大流", "你敢问「为什么」"], "flip": "你未必有他那种与全世界为敌的勇气。"}, "IRJH": {"name": "詹天佑", "sub": "1861—1919", "quote": "各出所学，各尽所知", "desc": "不多话，把事做成。你像他：认准了就把这条路修通，别人不信不重要。", "bullets": ["你重实绩，不重表态", "你守着责任，不喊累"], "flip": "你比他更会给自己找退路。"}, "IRPD": {"name": "李叔同", "sub": "1880—1942", "quote": "长亭外，古道边", "desc": "能热闹也能抽身，说走就走。你像他：认真到极致，转身也不拖泥带水。", "bullets": ["你做什么都做到极致", "你不太需要别人的认可"], "flip": "你未必有他那种「放下」的纯度。"}, "IRPH": {"name": "张爱玲", "sub": "1920—1995", "quote": "生命是一袭华美的袍", "desc": "疏离、洞察、自己待着。你像她：热闹是别人的，你只在自己的世界里清醒。", "bullets": ["你看得透人情", "你享受独处"], "flip": "你比她更愿意相信人一点。"}, "IFJD": {"name": "闻一多", "sub": "1899—1946", "quote": "莫问收获，但问耕耘", "desc": "热烈、刚直，宁鸣而死。你像他：心里认定的事，很难装作没看见。", "bullets": ["你不肯沉默", "你对自己和世界都较真"], "flip": "你未必会把自己做成一团火。"}, "IFJH": {"name": "沈从文", "sub": "1902—1988", "quote": "我走过许多地方的路", "desc": "温柔、谦卑，把一个地方写成了传说。你像他：不争，但心里装着一整条河。", "bullets": ["你温和，但有主见", "你把人看得很重"], "flip": "你比他说得更少，却想得更多。"}, "IFPD": {"name": "冰心", "sub": "1900—1999", "quote": "成功的花，人们只惊羡她现时的明艳", "desc": "清、暖、敏感。你像她：用最软的笔，写最真的心。", "bullets": ["你相信温柔是一种力量", "你写得细，也感受得细"], "flip": "你比她更容易焦躁。"}, "IFPH": {"name": "丰子恺", "sub": "1898—1975", "quote": "护生画集", "desc": "画人间小事，过清淡日子。你像他：不抢，不争，把生活过出滋味。", "bullets": ["你爱看小事", "你有一份天真的善意"], "flip": "你比他更容易被生活推着走。"}}, "share_title": "近代和你最像的名人"};
+
+const AV = ['非常像我', '比较像我', '不太像我', '完全不像'];
+const W = [2, 1, -1, -2];
+const LS_KEY = 'qt_' + DATA.id;
+let answers = [];
+
+/* ---------- 密码门 ---------- */
+(function gateInit(){
+  const okKey = 'qt_ok_' + DATA.id;
+  let ok = false;
+  try { ok = localStorage.getItem(okKey) === '1'; } catch(e){}
+  if (ok) return;
+  const gate = document.getElementById('gate');
+  gate.classList.remove('hide');
+  document.getElementById('app').style.display = 'none';
+  const tryIt = () => {
+    const v = (document.getElementById('gateInput').value || '').replace(/\s/g, '');
+    if (v === DATA.pin) {
+      try { localStorage.setItem(okKey, '1'); } catch(e){}
+      gate.classList.add('hide');
+      document.getElementById('app').style.display = '';
+    } else {
+      document.getElementById('gateErr').textContent = '密码不对，检查一下是否有空格。';
+    }
+  };
+  document.getElementById('gateBtn').addEventListener('click', tryIt);
+  document.getElementById('gateInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryIt(); });
+})();
+
+/* ---------- 渲染题目 ---------- */
+function renderQuestions(){
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = DATA.questions.map((q, i) => `
+    <div class="q" id="q${i}">
+      <div class="qt"><span class="num">${String(i+1).padStart(2,'0')}</span><span>${q[0]}</span></div>
+      <div class="opts">
+        ${AV.map((label, v) => `<button class="opt" data-q="${i}" data-v="${v}">${label}</button>`).join('')}
+      </div>
+    </div>`).join('');
+  quiz.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => pick(+btn.dataset.q, +btn.dataset.v));
+  });
+}
+
+function pick(i, v){
+  answers[i] = v;
+  const row = document.getElementById('q' + i);
+  row.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+  saveProgress(); updateProgress();
+}
+
+function updateProgress(){
+  const done = answers.filter(a => a !== undefined && a !== null).length;
+  document.getElementById('done').textContent = done;
+  document.getElementById('barFill').style.width = (done / DATA.questions.length * 100) + '%';
+  document.getElementById('submitBtn').disabled = done < DATA.questions.length;
+}
+
+/* ---------- 进度保存 ---------- */
+function saveProgress(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(answers)); } catch(e){}
+}
+function loadProgress(){
+  let arr;
+  try { arr = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){}
+  if (!arr) return;
+  answers = arr;
+  answers.forEach((v, i) => {
+    if (v === undefined || v === null) return;
+    const row = document.getElementById('q' + i);
+    if (!row) return;
+    row.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+  });
+}
+
+/* ---------- 计分 ---------- */
+function compute(){
+  const sums = [0, 0, 0, 0];
+  DATA.questions.forEach((q, i) => {
+    const v = answers[i];
+    if (v === undefined || v === null) return;
+    sums[q[1]] += W[v] * q[2];
+  });
+  const code = [0, 1, 2, 3].map(a => {
+    if (sums[a] !== 0) return sums[a] > 0 ? DATA.axes[a][0] : DATA.axes[a][1];
+    // 平局：看这一轴的第一题作答方向
+    const k = DATA.questions.findIndex(q => q[1] === a);
+    const v = answers[k];
+    const s = (v === undefined || v === null) ? 1 : W[v] * DATA.questions[k][2];
+    return s >= 0 ? DATA.axes[a][0] : DATA.axes[a][1];
+  }).join('');
+  return { sums, code };
+}
+
+/* ---------- 结果 ---------- */
+function showResult(){
+  const { sums, code } = compute();
+  const r = DATA.results[code];
+  const left = sums.map(s => Math.round(50 + s / 8 * 50));
+  const axesHTML = [0,1,2,3].map(a => {
+    const [l1, l2, n1, n2] = DATA.axes[a];
+    const p1 = left[a];
+    return `<div class="ax">
+      <div class="ax-l"><span>${n1} ${l1} ${p1}%</span><span>${n2} ${l2} ${100-p1}%</span></div>
+      <div class="ax-t"><i style="width:${p1}%"></i><i style="width:${100-p1}%"></i></div>
+    </div>`;
+  }).join('');
+
+  const box = document.getElementById('result');
+  box.innerHTML = `
+    <div class="r-kicker">你 的 结 果</div>
+    <div class="r-name">${r.name}</div>
+    <div class="r-sub">${r.sub}</div>
+    <div class="r-quote">「${r.quote}」</div>
+    <div class="r-desc">${r.desc}</div>
+    <ul class="r-list">${r.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+    <div class="r-flip">${r.flip}</div>
+    <div class="axes">${axesHTML}</div>
+    <canvas id="card" width="1080" height="1440"></canvas>
+    <button class="btn" id="saveCard">保存结果卡</button>
+    <button class="btn ghost" id="retry">重新测试</button>
+  `;
+  box.classList.add('show');
+  drawCard(r, left);
+  document.getElementById('saveCard').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = DATA.share_title + '_' + r.name + '.png';
+    a.href = document.getElementById('card').toDataURL('image/png');
+    a.click();
+  });
+  document.getElementById('retry').addEventListener('click', reset);
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function drawCard(r, left){
+  const cv = document.getElementById('card');
+  const g = cv.getContext('2d');
+  const Wd = 1080, Hd = 1440;
+
+  g.fillStyle = '#f5f1e8'; g.fillRect(0, 0, Wd, Hd);
+  g.strokeStyle = '#d8cab2'; g.lineWidth = 3; g.strokeRect(34, 34, Wd - 68, Hd - 68);
+
+  g.fillStyle = '#96341f'; g.textAlign = 'center';
+  g.font = '26px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(DATA.kicker.replace(/ /g, ''), Wd / 2, 120);
+
+  g.fillStyle = '#2a1e14';
+  g.font = 'bold 120px "Songti SC","Noto Serif SC",serif';
+  g.fillText(r.name, Wd / 2, 330);
+
+  g.fillStyle = '#7d6d5a'; g.font = '32px "PingFang SC",sans-serif';
+  g.fillText(r.sub, Wd / 2, 400);
+
+  g.fillStyle = '#96341f'; g.font = '40px "Songti SC",serif';
+  g.fillText('「' + r.quote + '」', Wd / 2, 500);
+
+  g.fillStyle = '#2a1e14'; g.font = '28px "PingFang SC",sans-serif';
+  wrapText(g, r.desc, Wd / 2, 580, 840, 46);
+
+  let y = 800;
+  DATA.axes.forEach((a, i) => {
+    const p = left[i];
+    g.textAlign = 'left'; g.fillStyle = '#6f5f4c'; g.font = '26px "PingFang SC",sans-serif';
+    g.fillText(a[2] + ' ' + a[0] + ' ' + p + '%', 130, y - 6);
+    g.textAlign = 'right'; g.fillText(a[3] + ' ' + a[1] + ' ' + (100 - p) + '%', 950, y - 6);
+    g.textAlign = 'left';
+    g.fillStyle = '#e6dcc9'; g.fillRect(130, y + 6, 820, 12);
+    g.fillStyle = '#96341f'; g.fillRect(130, y + 6, 820 * p / 100, 12);
+    y += 105;
+  });
+
+  g.textAlign = 'center'; g.fillStyle = '#a39380'; g.font = '24px "PingFang SC",sans-serif';
+  g.fillText('16 题 · 3 分钟 · ' + DATA.title, Wd / 2, 1300);
+  g.fillText('自测娱乐 · 不构成专业评估', Wd / 2, 1345);
+}
+
+function wrapText(g, text, cx, y, maxW, lh){
+  let line = '';
+  for (const ch of text) {
+    if (g.measureText(line + ch).width > maxW && line) {
+      g.fillText(line, cx, y); y += lh; line = ch;
+    } else line += ch;
+  }
+  if (line) g.fillText(line, cx, y);
+}
+
+function reset(){
+  answers = [];
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  document.querySelectorAll('.opt').forEach(b => b.classList.remove('on'));
+  const box = document.getElementById('result');
+  box.classList.remove('show'); box.innerHTML = '';
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- 启动 ---------- */
+renderQuestions();
+loadProgress();
+updateProgress();
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const missing = DATA.questions.findIndex((q, i) => answers[i] === undefined || answers[i] === null);
+  if (missing >= 0) {
+    document.getElementById('q' + missing).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  showResult();
+});
+</script>
+</body>
+</html>
